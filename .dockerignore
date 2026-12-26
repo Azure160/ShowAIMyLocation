@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!server/
+!server/*.ts
+!shared/
+!shared/*.ts
+!web/
+!web/*
+!scripts/
+!scripts/build.mjs
+!LICENSE

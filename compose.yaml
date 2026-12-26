@@ -1,0 +1,23 @@
+services:
+  location:
+    image: ${SAL_IMAGE:-showaimylocation:local}
+    build: .
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${SAL_PORT:-3000}:3000'
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      MAX_SHARES: ${MAX_SHARES:-10000}
+      CREATE_LIMIT: ${CREATE_LIMIT:-30}
+      REQUEST_LIMIT: ${REQUEST_LIMIT:-600}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    logging:
+      options:
+        max-size: '5m'
+        max-file: '3'
