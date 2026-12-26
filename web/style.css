@@ -845,3 +845,46 @@ summary {
     animation: none !important;
   }
 }
+.prompt-box {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 17px;
+  border-radius: 16px;
+  background: linear-gradient(130deg, #e9f2ff, #f4f3ff);
+  border: 1px solid #dce5fa;
+}
+.prompt-box p,
+.prompt-box label,
+.prompt-box summary {
+  font-size: 13px;
+}
+.prompt-box label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.prompt-box input {
+  accent-color: var(--blue);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+}
+.prompt-box summary {
+  margin: 0;
+}
+.prompt-box textarea {
+  resize: vertical;
+  width: 100%;
+  margin-top: 8px;
+  height: 140px;
+  line-height: 1.65;
+  padding: 10px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}

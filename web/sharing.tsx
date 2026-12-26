@@ -17,6 +17,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
+import { Prompt } from './prompt.tsx';
 import QRCode from 'qrcode';
 import type { Grant, Pairing, Scope } from '../shared/contracts.ts';
 import { age, api, control, duration, type Session } from './api.ts';
@@ -97,16 +98,13 @@ function GrantDialog({
     >
       {secret ? (
         <div className="stack">
-          <p>
-            在支持 Streamable HTTP 的 MCP 客户端中添加以下服务，认证方式选 Bearer。REST API
-            可使用同一只读密钥。
-          </p>
+          <Prompt scope={scope} secret={secret} expiresAt={session.expiresAt} />
           <Field label="MCP 服务地址" value={location.origin + '/mcp'} />
           <Field label="只读密钥" value={secret} secret />
-          <p className="notice">
-            密钥只显示这一次。请放入客户端的安全密钥配置，不要粘贴到聊天中。丢失后可撤销并重新授权。
-          </p>
-          <button className="primary" onClick={close}>
+          <small>
+            密钥仅显示一次。手动接入请选择 Streamable HTTP 和 Bearer 认证，丢失后请撤销并重新授权。
+          </small>
+          <button className="secondary" onClick={close}>
             <Check />
             完成
           </button>

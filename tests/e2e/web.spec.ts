@@ -149,3 +149,29 @@ test('custom duration and retention controls remain usable on narrow screens', a
   await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('connection prompt includes only the current read key after consent and respects scope', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await create(page);
+  await button(page, '授权 AI 助手').click();
+  await page.getByLabel('助手名称').fill('助手');
+  await button(page, '生成只读密钥').click();
+  const key = await page.getByLabel('只读密钥', { exact: true }).inputValue();
+  await button(page, '复制接入 Prompt').click();
+  await expect(button(page, '已复制')).toBeVisible();
+  const safe = await page.evaluate(() => navigator.clipboard.readText());
+  expect(safe).toContain(baseURL + '/mcp');
+  expect(safe).toContain(baseURL + '/api/v1/location');
+  expect(safe).toContain('SAL_READ_TOKEN');
+  expect(safe).not.toMatch(/sal_|get_recent_locations/);
+  await page.getByRole('checkbox').check();
+  await button(page, '复制含密钥的 Prompt').click();
+  await expect(button(page, '已复制')).toBeVisible();
+  const direct = await page.evaluate(() => navigator.clipboard.readText());
+  expect(direct.includes('Bearer ' + key)).toBe(true);
+  expect(direct).not.toMatch(/sal_(upload|manage|device|pair)_/);
+});
