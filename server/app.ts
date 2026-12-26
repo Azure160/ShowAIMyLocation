@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { adminRouter } from './admin.ts';
 import { handleMcp } from './mcp.ts';
@@ -51,7 +52,7 @@ function throttle(limit: number) {
       resetAt = now + 60_000;
       buckets.clear();
     }
-    const ip = req.ip || 'unknown';
+    const ip = req.ip && isIP(req.ip) ? req.ip : 'unknown';
     const count = buckets.get(ip) ?? 0;
     if (count >= limit || (!count && buckets.size >= 50_000)) {
       res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));

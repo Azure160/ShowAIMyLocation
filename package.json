@@ -1,6 +1,6 @@
 {
   "name": "show-ai-my-location",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -35,7 +35,8 @@
     "build": "node scripts/build.mjs",
     "dev": "npm run build && npm start",
     "e2e": "npm run build && playwright test",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "bench": "node scripts/benchmark.mjs"
   },
   "allowScripts": {
     "esbuild": true
