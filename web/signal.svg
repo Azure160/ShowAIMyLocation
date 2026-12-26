@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 230" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".85" y2="1">
+      <stop stop-color="#b8edff"/><stop offset=".32" stop-color="#569fff"/><stop offset=".65" stop-color="#346aff"/><stop offset="1" stop-color="#2445dd"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".8" y2=".3">
+      <stop stop-color="#92caff"/><stop offset=".6" stop-color="#5e9bff"/><stop offset="1" stop-color="#1d44db"/>
+    </linearGradient>
+    <radialGradient id="pool"><stop stop-color="#72b6ff" stop-opacity=".64"/><stop offset="1" stop-color="#bacfff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x2="1" y2=".15">
+      <stop stop-color="#689bff" stop-opacity=".08"/><stop offset=".45" stop-color="#5b96ff"/><stop offset="1" stop-color="#6ca0ff" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="1" dy="7" stdDeviation="9" flood-color="#204dba" flood-opacity=".2"/></filter>
+    <path id="star" d="M0-12 Q2-2 12 0 Q2 2 0 12 Q-2 2-12 0 Q-2-2 0-12"/>
+    <path id="pin" d="M0 0C-9-6-58-47-58-82a58 58 0 1 1 116 0C58-47 9-6 0 0Z"/>
+  </defs>
+  <ellipse cx="202" cy="155" rx="192" ry="74" fill="url(#pool)"/>
+  <g stroke="url(#fade)" transform="rotate(-6 200 154)">
+    <ellipse cx="200" cy="154" rx="207" ry="66" opacity=".42"/>
+    <ellipse cx="200" cy="154" rx="159" ry="50" opacity=".68"/>
+    <ellipse cx="200" cy="154" rx="107" ry="35"/>
+    <ellipse cx="200" cy="154" rx="58" ry="19" stroke-width="1.5"/>
+  </g>
+  <ellipse cx="202" cy="155" rx="35" ry="7" fill="#124cdf" opacity=".5" filter="url(#blur)"/>
+  <ellipse cx="202" cy="154" rx="20" ry="6" fill="#4479ff" stroke="white" stroke-width="2"/>
+  <path d="M15 167Q59 140 92 160 C127 187 158 183 202 155 S297 128 330 136Q394 147 408 84" stroke="#6691fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7"/>
+  <circle cx="59" cy="153" r="6" fill="#6799ff" stroke="white" stroke-width="3"/>
+  <circle cx="345" cy="137" r="5.5" fill="#6799ff" stroke="white" stroke-width="3"/>
+  <g transform="translate(202 146) rotate(9)">
+    <use href="#pin" transform="translate(10 -3)" fill="url(#rim)"/>
+    <use href="#pin" fill="url(#glass)" stroke="#85baff" stroke-width="1.5"/>
+    <path d="M-52-96Q-43-133 0-136" stroke="#e0faff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+    <use href="#star" transform="translate(1 -83) scale(2.95)" fill="#fff"/>
+  </g>
+  <g transform="translate(406 55) rotate(9)" filter="url(#shadow)">
+    <rect x="-37" y="-31" width="74" height="64" rx="21" fill="#fff" stroke="#dae6ff"/>
+    <path d="M-15 30L-20 42Q-21 46-16 44L1 30Z" fill="white"/>
+    <rect x="-22" y="-12" width="44" height="29" rx="12" fill="#193876"/>
+    <path d="M-9 0V6M9 0V6" stroke="#8bf1ff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0-12V-18" stroke="#193876" stroke-width="3"/><circle cy="-19" r="3.5" fill="#517dff"/>
+  </g>
+  <g fill="#739dff">
+    <use href="#star" transform="translate(93 56) scale(.95)"/>
+    <use href="#star" transform="translate(75 74) scale(.48)"/>
+    <use href="#star" transform="translate(312 48) scale(.63)"/>
+    <use href="#star" transform="translate(456 124) scale(.8)"/>
+  </g>
+  <circle cx="123" cy="95" r="3" fill="#a7c7ff"/><circle cx="313" cy="184" r="3.5" fill="#a2bfff"/>
+  <circle cx="464" cy="64" r="3.5" fill="#94c1ff"/>
+</svg>

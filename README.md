@@ -7,4 +7,4 @@
 
 ## 开发
 
-使用 Node.js 24，执行 `npm ci`、`npm run check`、`npm test`、`npm start`。默认监听本机 3000 端口。共享仅存于进程内，重启将结束全部共享。
+使用 Node.js 24，执行 `npm ci`、`npm run check`、`npm test`、`npm run dev`。默认监听本机 3000 端口。共享仅存于进程内，重启将结束全部共享。
