@@ -1,0 +1,4 @@
+<resources>
+    <string name="sample_status">%1$s\n%2$s</string>
+    <string name="mode_status">%1$s%2$s</string>
+</resources>

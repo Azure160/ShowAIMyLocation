@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+def versionString = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def parts = versionString.tokenize('.').collect { it as int }
+
+android {
+    namespace 'app.showaimylocation.client'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.showaimylocation.client'
+        minSdk 26
+        targetSdk 36
+        versionCode parts[0] * 1000000 + parts[1] * 1000 + parts[2]
+        versionName versionString
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
