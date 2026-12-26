@@ -3,6 +3,8 @@ import type {
   DeviceSession,
   Grant,
   OwnerSession,
+  Overview,
+  SessionInfo,
   Pairing,
   PositionRecord,
   Sample,
@@ -50,6 +52,11 @@ export class ShareStore {
   #index = new Map<string, Credential>();
   #now: () => number;
   #capacity: number;
+  #paused = false;
+  #revision = randomUUID();
+  #totalCreated = 0;
+  #totalUploads = 0;
+  #totalReads = 0;
 
   constructor(now = Date.now, capacity = 10_000) {
     this.#now = now;
@@ -125,6 +132,7 @@ export class ShareStore {
   }
 
   create(durationMinutes: number, historyEnabled: boolean): OwnerSession {
+    if (this.#paused) throw new ApiError(503, 'creation_paused');
     if (this.size >= this.#capacity) throw new ApiError(503, 'capacity_reached');
     const created = this.#now();
     const share: Share = {
@@ -138,6 +146,8 @@ export class ShareStore {
       pending: new Map(),
       keys: new Set(),
     };
+    this.#totalCreated++;
+    this.#revision = randomUUID();
     this.#shares.set(share.id, share);
     return {
       ...this.#status(share),
@@ -244,6 +254,7 @@ export class ShareStore {
     if (share.samples[0] && time <= Date.parse(share.samples[0].sampledAt)) {
       throw new ApiError(409, 'stale_sample');
     }
+    this.#totalUploads++;
     share.samples.unshift({ ...sample, sampledAt: iso(time) });
     share.samples.splice(share.historyEnabled ? 5 : 1);
   }
@@ -257,11 +268,77 @@ export class ShareStore {
     const { share, key, now } = this.#authorize(token, 'read');
     if (recent && (!share.historyEnabled || share.grants.get(key)!.scope !== 'recent'))
       throw forbidden();
+    this.#totalReads++;
     const records: PositionRecord[] = share.samples.slice(0, recent ? 5 : 1).map((s) => ({
       ...s,
       ageSeconds: Math.max(0, Math.floor((now - Date.parse(s.sampledAt)) / 1000)),
     }));
     const result = recent ? { locations: records } : { location: records[0] ?? null };
     return records.length ? result : { ...result, message: '暂无位置数据' };
+  }
+
+  pauseCreation(paused: boolean) {
+    this.#paused = paused;
+  }
+
+  disconnect(id: string) {
+    const share = this.#shares.get(id);
+    if (!share) throw new ApiError(404, 'session_not_found');
+    this.#destroy(share);
+  }
+
+  disconnectAll(revision: string) {
+    // A new session must not be terminated by an old confirmation or retry.
+    if (revision !== this.#revision) throw new ApiError(409, 'sessions_changed');
+    const count = this.size;
+    for (const share of this.#shares.values()) this.#destroy(share);
+    return count;
+  }
+
+  overview(requestedPage: number): Overview {
+    this.sweep();
+    const now = this.#now();
+    const limit = 20;
+    const pages = Math.max(1, Math.ceil(this.size / limit));
+    const page = Math.min(requestedPage, pages);
+    const start = (page - 1) * limit;
+    let i = 0,
+      reporting = 0,
+      grants = 0,
+      devices = 0;
+    const sessions: SessionInfo[] = [];
+    for (const s of this.#shares.values()) {
+      const lastSampledAt = s.samples[0]?.sampledAt ?? null;
+      if (lastSampledAt && now - Date.parse(lastSampledAt) < 300_000) reporting++;
+      grants += s.grants.size;
+      devices += s.devices.size;
+      // Explicit allowlist. Never serialize the share, user-supplied labels or samples.
+      if (i >= start && i < start + limit)
+        sessions.push({
+          id: s.id,
+          createdAt: iso(s.created),
+          expiresAt: iso(s.expires),
+          lastSampledAt,
+          grantCount: s.grants.size,
+          deviceCount: s.devices.size,
+        });
+      i++;
+    }
+    return {
+      active: this.size,
+      reporting,
+      grants,
+      devices,
+      capacity: this.#capacity,
+      paused: this.#paused,
+      revision: this.#revision,
+      now: iso(now),
+      totalCreated: this.#totalCreated,
+      totalUploads: this.#totalUploads,
+      totalReads: this.#totalReads,
+      page,
+      pages,
+      sessions,
+    };
   }
 }

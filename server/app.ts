@@ -1,10 +1,12 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import { adminRouter } from './admin.ts';
 import { handleMcp } from './mcp.ts';
 import { z } from 'zod';
 import { ApiError, ShareStore } from './store.ts';
 
 export interface Options {
   store?: ShareStore;
+  adminToken?: string;
   publicOrigin?: string;
   trustProxy?: boolean;
   createLimit?: number;
@@ -106,6 +108,9 @@ export function createApp(options: Options = {}) {
   });
   app.use(express.json({ limit: '16kb', inflate: false }));
 
+  if (options.adminToken) {
+    app.use('/api/v1/admin', throttle(60), adminRouter(store, options.adminToken));
+  }
   const api = express.Router();
   api.post('/shares', throttle(options.createLimit ?? 30), (req, res) => {
     const { durationMinutes, historyEnabled } = createSchema.parse(req.body);
@@ -154,6 +159,8 @@ export function createApp(options: Options = {}) {
   app.all('/mcp', (_req, res) => res.set('Allow', 'POST').sendStatus(405));
 
   if (options.webRoot) {
+    const root = options.webRoot;
+    app.get('/admin', (_req, res) => res.sendFile('admin.html', { root }));
     app.use(express.static(options.webRoot, { etag: false, lastModified: false, redirect: false }));
   }
   app.use((_req, res) => res.status(404).json({ error: 'not_found' }));

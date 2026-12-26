@@ -13,6 +13,10 @@ export class Failure extends Error {
 }
 
 const messages: Record<string, string> = {
+  admin_unauthorized: '部署者密钥无效。',
+  sessions_changed: '有新会话加入，请刷新后重新确认。可先暂停新建共享。',
+  session_not_found: '该会话已不存在。',
+  not_found: '当前服务未启用此接口。',
   stale_sample: '已有更新的位置，本次样本已忽略。',
   invalid_sample_time: '采样时间无效，请检查系统时间后刷新定位。',
   device_limit: '最多配对 4 台设备，请先移除一台。',

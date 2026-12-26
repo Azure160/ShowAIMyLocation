@@ -41,3 +41,29 @@ export interface Pairing {
   pairToken: string;
   expiresAt: string;
 }
+
+export interface SessionInfo {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  lastSampledAt: string | null;
+  grantCount: number;
+  deviceCount: number;
+}
+
+export interface Overview {
+  active: number;
+  reporting: number;
+  grants: number;
+  devices: number;
+  capacity: number;
+  paused: boolean;
+  revision: string;
+  now: string;
+  totalCreated: number;
+  totalUploads: number;
+  totalReads: number;
+  page: number;
+  pages: number;
+  sessions: SessionInfo[];
+}

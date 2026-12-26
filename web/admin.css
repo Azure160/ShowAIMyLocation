@@ -1,0 +1,98 @@
+.admin-top h1 {
+  font-size: 30px;
+}
+.admin-top p,
+.admission p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.metrics article {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.metrics article:first-child {
+  background: linear-gradient(125deg, #1747cf, #4077fb);
+  color: white;
+  border: none;
+}
+.metrics article:first-child :is(svg, small) {
+  color: #ebf3ff;
+}
+.metrics strong {
+  font-size: 34px;
+  margin: 11px 0 4px;
+  line-height: 1.3;
+}
+.admission .actions {
+  flex: none;
+}
+.admission .actions button {
+  white-space: nowrap;
+}
+.admission .dot {
+  background: #17b698;
+  box-shadow: 0 0 0 4px #e2fbf6;
+}
+.admission .paused {
+  background: #dc881a;
+  box-shadow: 0 0 0 4px #fff1dd;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: #f6f9fe;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pagination {
+  justify-content: flex-end;
+}
+@media (max-width: 850px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .admission {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .metrics article {
+    padding: 16px;
+  }
+  .metrics strong {
+    font-size: 26px;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+  .admin-top h1 {
+    font-size: 24px;
+  }
+  .admin-top p {
+    font-size: 12px;
+  }
+  .admin .actions button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}

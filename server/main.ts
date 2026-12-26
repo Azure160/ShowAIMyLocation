@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createApp } from './app.ts';
 import { ShareStore } from './store.ts';
@@ -9,7 +10,14 @@ function setting(name: string, fallback: number, max = 100_000) {
 }
 
 const store = new ShareStore(Date.now, setting('MAX_SHARES', 10_000));
+if (process.env.ADMIN_TOKEN_FILE && process.env.ADMIN_TOKEN)
+  throw new Error('Choose one admin credential source');
+const adminToken = process.env.ADMIN_TOKEN_FILE
+  ? readFileSync(process.env.ADMIN_TOKEN_FILE, 'utf8').trim()
+  : process.env.ADMIN_TOKEN;
+if (process.env.ADMIN_TOKEN_FILE && !adminToken) throw new Error('Empty ADMIN_TOKEN_FILE');
 const app = createApp({
+  adminToken,
   store,
   publicOrigin: process.env.PUBLIC_ORIGIN,
   trustProxy: process.env.TRUST_PROXY === '1',
