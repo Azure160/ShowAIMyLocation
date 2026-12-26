@@ -90,6 +90,8 @@ test('a second browser decodes a one-time QR fragment and explicitly confirms be
   expect(await (await request.get('/api/v1/location', { headers })).json()).toMatchObject({
     location: { longitude: 4 },
   });
+  await expect(page.getByText('设备已配对')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByAltText('一次性设备配对二维码')).toHaveCount(0);
   await phone.close();
 });
 

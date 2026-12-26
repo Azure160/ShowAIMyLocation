@@ -159,7 +159,19 @@ function GrantDialog({
   );
 }
 
-function PairDialog({ session, close, now }: { session: Session; close: () => void; now: number }) {
+function PairDialog({
+  session,
+  close,
+  now,
+  refresh,
+}: {
+  session: Session;
+  close: () => void;
+  now: number;
+  refresh: () => void;
+}) {
+  const [original] = useState(() => new Set(session.devices.map((d) => d.id)));
+  const linked = session.devices.find((d) => !original.has(d.id));
   const [pair, setPair] = useState<Pairing>();
   const [qr, setQr] = useState('');
   const [error, setError] = useState('');
@@ -169,7 +181,10 @@ function PairDialog({ session, close, now }: { session: Session; close: () => vo
     let active = true;
     api<Pairing>('/pairings', key, 'POST', {})
       .then(async (ticket) => {
-        if (!active) return;
+        if (!active) {
+          void api('/pairings', key, 'DELETE', { pairToken: ticket.pairToken }).catch(() => {});
+          return;
+        }
         setPair(ticket);
         const url = await QRCode.toDataURL(pairUrl(ticket.pairToken), {
           width: 280,
@@ -184,6 +199,14 @@ function PairDialog({ session, close, now }: { session: Session; close: () => vo
     };
   }, [key]);
   const left = pair ? Math.ceil((Date.parse(pair.expiresAt) - now) / 1000) : 0;
+  const watching = pair && !linked && left > 0;
+  useEffect(() => {
+    if (!watching) return;
+    const poll = window.setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 2500);
+    return () => window.clearInterval(poll);
+  }, [watching, refresh]);
   function dismiss() {
     if (pair && !keep)
       void api('/pairings', key, 'DELETE', { pairToken: pair.pairToken }).catch(() => {});
@@ -196,6 +219,18 @@ function PairDialog({ session, close, now }: { session: Session; close: () => vo
           <p className="error" role="alert">
             {error}
           </p>
+        ) : linked ? (
+          <>
+            <div className="empty">
+              <ShieldCheck />
+              <strong>设备已配对</strong>
+              <p>{linked.name} 已连接。请在手机上手动开始上报。</p>
+            </div>
+            <button className="primary" onClick={close}>
+              <Check />
+              完成
+            </button>
+          </>
         ) : !pair ? (
           <p>正在生成一次性配对码…</p>
         ) : left <= 0 ? (
@@ -449,7 +484,9 @@ export function Sharing({ session, now, disconnected, refresh, end }: Props) {
         </div>
       </div>
       {dialog === 'grant' && <GrantDialog session={session} close={close} refresh={refresh} />}
-      {dialog === 'pair' && <PairDialog session={session} close={close} now={now} />}
+      {dialog === 'pair' && (
+        <PairDialog session={session} close={close} now={now} refresh={refresh} />
+      )}
       {dialog === 'keys' && owner && (
         <Modal title="管理与上传凭证" close={close}>
           <div className="stack">
