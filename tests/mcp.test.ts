@@ -85,3 +85,30 @@ test('MCP transport rejects other roles, foreign origins and persistent streams'
   }
   assert.equal((await fetch(origin + '/mcp')).status, 405);
 });
+
+test('MCP rejects batches and cannot obtain another scope through tool arguments', async (t) => {
+  const { create, grant, origin, store } = await fixture(t);
+  const s = await create({ historyEnabled: true });
+  const latest = await grant(s.manageToken);
+  const recent = await grant(s.manageToken, 'recent');
+  const envelope = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+  const batch = await fetch(origin + '/mcp', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      Authorization: 'Bearer ' + latest.readToken,
+    },
+    body: JSON.stringify([envelope, { ...envelope, id: 2 }]),
+  });
+  assert.equal(batch.status, 400);
+  assert.deepEqual(await batch.json(), { error: 'batch_not_supported' });
+  const client = await connect(t, origin, latest.readToken);
+  const result = await client.callTool({
+    name: 'get_latest_location',
+    arguments: { readToken: recent.readToken, scope: 'recent' },
+  });
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent, undefined);
+  assert.equal(store.overview(1).totalReads, 0);
+});

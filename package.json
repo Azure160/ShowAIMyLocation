@@ -36,7 +36,8 @@
     "dev": "npm run build && npm start",
     "e2e": "npm run build && playwright test",
     "smoke": "node scripts/smoke.mjs",
-    "bench": "node scripts/benchmark.mjs"
+    "bench": "node scripts/benchmark.mjs",
+    "expiry": "node scripts/expiry.mjs"
   },
   "allowScripts": {
     "esbuild": true

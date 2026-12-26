@@ -206,3 +206,48 @@ test('bounded storage recovers after cleanup without activity', () => {
   assert.equal(store.size, 0);
   store.create(1, false);
 });
+
+test('grant and device limits release capacity on revocation and allow in-place transfer', async (t) => {
+  const { create, request, grant } = await fixture(t);
+  const { manageToken } = await create();
+  const grants = await Promise.all(Array.from({ length: 16 }, () => grant(manageToken)));
+  assert.equal(new Set(grants.map((g) => g.readToken)).size, 16);
+  const failure = await request('POST', '/grants', manageToken, { name: 'overflow' }, 409);
+  assert.equal(failure.error, 'grant_limit');
+  await request('DELETE', '/grants/' + grants[0].id, manageToken, undefined, 204);
+  await grant(manageToken);
+  await request('GET', '/location', grants[0].readToken, undefined, 401);
+
+  async function pair(token: string) {
+    const { pairToken } = await request('POST', '/pairings', token, {}, 201);
+    return request('POST', '/pairings/claim', pairToken, { name: 'device' }, 201);
+  }
+  const first = await pair(manageToken);
+  for (let i = 0; i < 3; i++) await pair(manageToken);
+  assert.equal((await request('POST', '/pairings', manageToken, {}, 409)).error, 'device_limit');
+  const next = await pair(first.deviceToken);
+  assert.equal(next.devices.length, 4);
+  await request('GET', '/share', first.deviceToken, undefined, 401);
+  await request('DELETE', '/devices/' + next.devices[0].id, manageToken, undefined, 204);
+  assert.equal((await pair(manageToken)).devices.length, 4);
+});
+
+test('client errors and information endpoints never echo secrets or location payloads', async (t) => {
+  const { create, origin, request } = await fixture(t);
+  const { manageToken, uploadToken } = await create();
+  const bad = await fetch(origin + '/api/v1/location', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + uploadToken },
+    body: '{"latitude":12.34567,"value":"' + manageToken,
+  });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { error: 'invalid_body' });
+  assert.equal(bad.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(bad.headers.get('cache-control'), 'no-store');
+  assert.equal(bad.headers.get('x-frame-options'), 'DENY');
+  const health = await fetch(origin + '/healthz');
+  assert.deepEqual(await health.json(), { status: 'ok' });
+  for (const name of [' ', 'x'.repeat(41), 'a\u202Eb', 'a\nb']) {
+    await request('POST', '/grants', manageToken, { name }, 400);
+  }
+});
