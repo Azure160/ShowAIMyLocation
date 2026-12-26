@@ -1,0 +1,28 @@
+# Application and tooling
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab
+*.tar
+*.tar.gz
+.DS_Store
+.idea/
+.vscode/
+
+# Android SDK, generated outputs and local signing configuration
+.gradle/
+**/build/
+android/local.properties
+android/keystore.properties

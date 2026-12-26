@@ -1,0 +1,8 @@
+{
+  "name": "show-ai-my-location",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "description": "Temporarily share your location with an AI assistant over REST or MCP."
+}
