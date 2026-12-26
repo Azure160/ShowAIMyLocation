@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.widget.Toast;
+
 import java.util.Locale;
 
 final class PowerGuide {
@@ -38,17 +39,33 @@ final class PowerGuide {
     static void open(Activity activity) {
         PowerManager power = activity.getSystemService(PowerManager.class);
         boolean unrestricted = power.isIgnoringBatteryOptimizations(activity.getPackageName());
-        String text = (unrestricted ? "系统电池优化已豁免。" : "系统电池优化可能影响锁屏上报。")
-                + "\n\n" + steps(Build.MANUFACTURER + " " + Build.BRAND)
-                + "\n\n菜单随系统版本变化。请打开定位和通知，避免强制停止、清理后台或开启超级省电。"
-                + "仅按需调整本应用，可能增加耗电，无法保证系统始终保活。结束旅程后可恢复原设置。";
-        new AlertDialog.Builder(activity).setTitle("锁屏上报设置").setMessage(text)
-                .setPositiveButton("应用信息", (d,w) -> launch(activity, new Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + activity.getPackageName()))))
-                .setNeutralButton("电池优化", (d,w) -> launch(activity,
-                        new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)))
-                .setNegativeButton("知道了", null).show();
+        String text =
+                (unrestricted ? "系统电池优化已豁免。" : "系统电池优化可能影响锁屏上报。")
+                        + "\n\n"
+                        + steps(Build.MANUFACTURER + " " + Build.BRAND)
+                        + "\n\n菜单随系统版本变化。请打开定位和通知，避免强制停止、清理后台或开启超级省电。"
+                        + "仅按需调整本应用，可能增加耗电，无法保证系统始终保活。结束旅程后可恢复原设置。";
+        new AlertDialog.Builder(activity)
+                .setTitle("锁屏上报设置")
+                .setMessage(text)
+                .setPositiveButton(
+                        "应用信息",
+                        (d, w) ->
+                                launch(
+                                        activity,
+                                        new Intent(
+                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                Uri.parse("package:" + activity.getPackageName()))))
+                .setNeutralButton(
+                        "电池优化",
+                        (d, w) ->
+                                launch(
+                                        activity,
+                                        new Intent(
+                                                Settings
+                                                        .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)))
+                .setNegativeButton("知道了", null)
+                .show();
     }
 
     private static void launch(Activity activity, Intent intent) {

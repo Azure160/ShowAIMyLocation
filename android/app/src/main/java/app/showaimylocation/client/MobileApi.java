@@ -1,6 +1,7 @@
 package app.showaimylocation.client;
 
 import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,7 +21,11 @@ final class MobileApi {
     }
 
     static JSONObject claim(PairLink pair) throws Exception {
-        return request(pair.origin, "/pairings/claim", "POST", pair.ticket,
+        return request(
+                pair.origin,
+                "/pairings/claim",
+                "POST",
+                pair.ticket,
                 new JSONObject().put("name", "Android"));
     }
 
@@ -34,15 +39,21 @@ final class MobileApi {
 
     static void send(Session session, double latitude, double longitude, float accuracy, long time)
             throws Exception {
-        JSONObject sample = new JSONObject().put("latitude", latitude).put("longitude", longitude)
-                .put("accuracyMeters", accuracy).put("coordinateSystem", "WGS84")
-                .put("sampledAt", Instant.ofEpochMilli(time).toString());
+        JSONObject sample =
+                new JSONObject()
+                        .put("latitude", latitude)
+                        .put("longitude", longitude)
+                        .put("accuracyMeters", accuracy)
+                        .put("coordinateSystem", "WGS84")
+                        .put("sampledAt", Instant.ofEpochMilli(time).toString());
         request(session.origin, "/location", "POST", session.upload, sample);
     }
 
-    private static JSONObject request(String origin, String path, String method, String token,
-                                      JSONObject body) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(origin + "/api/v1" + path).openConnection();
+    private static JSONObject request(
+            String origin, String path, String method, String token, JSONObject body)
+            throws Exception {
+        HttpURLConnection conn =
+                (HttpURLConnection) new URL(origin + "/api/v1" + path).openConnection();
         try {
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(10000);

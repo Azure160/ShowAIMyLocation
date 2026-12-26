@@ -2,6 +2,7 @@ package app.showaimylocation.client;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
 import java.time.Instant;
 
 final class Session {
@@ -24,8 +25,11 @@ final class Session {
     }
 
     JSONObject serialize() throws JSONException {
-        return new JSONObject().put("origin", origin).put("deviceToken", control)
-                .put("uploadToken", upload).put("expiresAt", Instant.ofEpochMilli(expires).toString())
+        return new JSONObject()
+                .put("origin", origin)
+                .put("deviceToken", control)
+                .put("uploadToken", upload)
+                .put("expiresAt", Instant.ofEpochMilli(expires).toString())
                 .put("ending", ending);
     }
 }

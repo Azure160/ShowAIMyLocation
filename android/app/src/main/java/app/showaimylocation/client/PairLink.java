@@ -18,8 +18,10 @@ final class PairLink {
     static PairLink parse(String text, boolean debug) {
         URI url = URI.create(text.trim());
         if ("showaimylocation".equals(url.getScheme())) {
-            if (!"pair".equals(url.getRawAuthority()) || !"".equals(url.getRawPath())
-                    || url.getRawQuery() != null || url.getFragment() == null) {
+            if (!"pair".equals(url.getRawAuthority())
+                    || !"".equals(url.getRawPath())
+                    || url.getRawQuery() != null
+                    || url.getFragment() == null) {
                 throw new IllegalArgumentException();
             }
             url = URI.create(url.getFragment());
@@ -28,10 +30,16 @@ final class PairLink {
         String fragment = url.getRawFragment();
         boolean loopback = "localhost".equals(host) || "127.0.0.1".equals(host);
         boolean secure = "https".equals(url.getScheme());
-        if (host == null || fragment == null || !TICKET.matcher(fragment).matches()
-                || !"/".equals(url.getRawPath()) || url.getRawQuery() != null
-                || url.getRawUserInfo() != null || url.getPort() > 65535 || url.getPort() == 0
-                || url.getRawAuthority().contains("%") || url.getRawAuthority().endsWith(":")
+        if (host == null
+                || fragment == null
+                || !TICKET.matcher(fragment).matches()
+                || !"/".equals(url.getRawPath())
+                || url.getRawQuery() != null
+                || url.getRawUserInfo() != null
+                || url.getPort() > 65535
+                || url.getPort() == 0
+                || url.getRawAuthority().contains("%")
+                || url.getRawAuthority().endsWith(":")
                 || (!secure && !(debug && loopback && "http".equals(url.getScheme())))) {
             throw new IllegalArgumentException();
         }
