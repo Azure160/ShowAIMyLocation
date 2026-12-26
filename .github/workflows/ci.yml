@@ -34,10 +34,11 @@ jobs:
       - run: npm run check && npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Verify container as a non-root user
         run: |
           docker compose config --quiet
-          docker build -t showaimylocation:verify .
+          docker buildx build --load -t showaimylocation:verify .
           docker run --name verify -d --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:3000:3000 showaimylocation:verify
           trap 'docker stop verify' EXIT
           # Docker may accept a connection before Node has bound the port.
@@ -111,7 +112,7 @@ jobs:
           if [[ -z "$ANDROID_KEYSTORE_BASE64" ]]; then
             echo '本版 APK 使用一次性签名。更换签名后需要先卸载旧版，再安装新版。' >> release-notes.md
           fi
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Publish multi-platform image and export offline archives
         env:
           GH_TOKEN: ${{ github.token }}
