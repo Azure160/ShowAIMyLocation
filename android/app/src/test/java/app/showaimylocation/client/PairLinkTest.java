@@ -33,9 +33,26 @@ public class PairLinkTest {
                 () -> PairLink.parse("https://example.org/#pair=" + token.replace("_pair_", "_read_"), false));
     }
 
+    @Test public void rejectsAmbiguousLinksAndInvalidTickets() {
+        for (String link : new String[]{
+            "https://location.example/#pair=" + token + "&second=1",
+            "https://location.example/#pair=" + token.substring(1),
+            "https://location.example:0/#pair=" + token,
+            "https://location.example:/#pair=" + token,
+            "showaimylocation://pair?next=site#https://location.example/%23pair=" + token,
+            "showaimylocation://pair/path#https://location.example/%23pair=" + token}) {
+            assertThrows(IllegalArgumentException.class, () -> PairLink.parse(link, false));
+        }
+    }
+
     @Test public void batteryGuidanceSupportsVendorAndGenericDevices() {
         assertTrue(PowerGuide.steps("XIAOMI").contains("小米"));
         assertTrue(PowerGuide.steps("HONOR").contains("荣耀"));
+        assertTrue(PowerGuide.steps("OnePlus").contains("一加"));
+        assertTrue(PowerGuide.steps("realme").contains("realme"));
+        assertTrue(PowerGuide.steps("iQOO").contains("vivo"));
+        assertTrue(PowerGuide.steps("Samsung").contains("三星"));
+        assertTrue(PowerGuide.steps("Meizu").contains("魅族"));
         assertTrue(PowerGuide.steps("Google").contains("不受限制"));
     }
 }

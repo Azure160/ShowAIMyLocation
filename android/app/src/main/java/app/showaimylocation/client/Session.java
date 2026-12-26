@@ -9,7 +9,7 @@ final class Session {
     final String control;
     final String upload;
     final long expires;
-    boolean ending;
+    volatile boolean ending;
 
     Session(String origin, JSONObject data) throws JSONException {
         this.origin = origin;

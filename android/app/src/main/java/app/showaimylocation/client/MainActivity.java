@@ -39,14 +39,14 @@ public final class MainActivity extends Activity {
     private Button toggle, refresh, end, claim;
     private Switch fast;
     private EditText link;
-    private String pending;
+    private String pending, incoming;
     private boolean confirmedPermission;
     private Session displayed;
     private boolean active;
 
     private final Runnable clock = new Runnable() {
         @Override public void run() {
-            if (!app.expireIfNeeded()) render();
+            if (!app.expireIfNeeded() && displayed != null) renderCountdown();
             handler.postDelayed(this, 1000);
         }
     };
@@ -87,8 +87,15 @@ public final class MainActivity extends Activity {
 
     private void inspect(Intent intent) {
         if (!Intent.ACTION_VIEW.equals(intent.getAction()) || intent.getData() == null) return;
-        String input = intent.getDataString();
+        incoming = intent.getDataString();
         intent.setData(null);
+        inspectWhenReady();
+    }
+
+    private void inspectWhenReady() {
+        if (incoming == null || !active || app.loading) return;
+        String input = incoming;
+        incoming = null;
         if (app.session == null) confirmLink(input);
         else new AlertDialog.Builder(this).setMessage("本机已有共享，请先结束后再配对。")
                 .setPositiveButton("知道了",null).show();
@@ -112,12 +119,14 @@ public final class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         app.observer = this::render;
+        render();
         clock.run();
         check.run();
     }
     @Override protected void onResume() {
         super.onResume();
         active = true;
+        inspectWhenReady();
         if (confirmedPermission) launch();
     }
     @Override protected void onPause() {
@@ -166,6 +175,7 @@ public final class MainActivity extends Activity {
             fast.setText("高频模式");
             fast.setTextSize(16);
             fast.setChecked(app.fast);
+            fast.setOnCheckedChangeListener((button, checked) -> render());
             fast.setPadding(0,dp(10),0,dp(10));
             card.addView(fast);
             guide = text(card,"",14,MUTED,false);
@@ -189,18 +199,23 @@ public final class MainActivity extends Activity {
         render();
     }
 
+    private void renderCountdown() {
+        long seconds = Math.max(0, (displayed.expires - System.currentTimeMillis() + 999) / 1000);
+        countdown.setText(String.format(Locale.ROOT,"%02d:%02d:%02d",seconds/3600,seconds/60%60,seconds%60));
+    }
+
     private void render() {
+        inspectWhenReady();
         if (app.session != displayed) {
             screen();
             return;
         }
         status.setText(app.message);
         if (displayed == null) {
-            claim.setEnabled(!app.pairing);
+            claim.setEnabled(!app.loading && !app.pairing);
             return;
         }
-        long seconds = Math.max(0, (displayed.expires - System.currentTimeMillis() + 999) / 1000);
-        countdown.setText(String.format(Locale.ROOT,"%02d:%02d:%02d",seconds/3600,seconds/60%60,seconds%60));
+        renderCountdown();
         String fix = app.lastSample == 0 ? "暂无位置" : "最近采样  " +
                 DateFormat.getTimeInstance().format(new Date(app.lastSample));
         lastFix.setText(app.connection.isEmpty() ? fix : getString(R.string.sample_status, fix, app.connection));
@@ -247,7 +262,11 @@ public final class MainActivity extends Activity {
     private void launch() {
         confirmedPermission = false;
         if (app.session == null || app.session.ending || app.expireIfNeeded()) return;
-        if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+        NotificationManager notifications = getSystemService(NotificationManager.class);
+        android.app.NotificationChannel channel =
+                notifications.getNotificationChannel(TrackingService.CHANNEL);
+        if (!notifications.areNotificationsEnabled() ||
+                (channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE)) {
             app.update("请先在应用信息中开启通知，以便随时查看和暂停定位。");
             return;
         }

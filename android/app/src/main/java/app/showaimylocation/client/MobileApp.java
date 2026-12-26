@@ -14,11 +14,14 @@ import java.util.concurrent.Executors;
 public final class MobileApp extends Application {
     final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService network = Executors.newFixedThreadPool(2);
+    // Serialize reads, writes and deletes. A delayed save must never resurrect a cleared device.
+    private final ExecutorService storage = Executors.newSingleThreadExecutor();
     private Vault vault;
+    boolean loading = true;
     Session session;
     Runnable observer;
     boolean pairing, checking, stopping, running, once, fast;
-    String message = "请从自己的共享网页发起配对。";
+    String message = "正在检查本机连接状态…";
     String grants = "正在获取授权列表…";
     String connection = "";
     long lastSample;
@@ -26,17 +29,45 @@ public final class MobileApp extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
-        vault = new Vault(this);
-        try {
-            session = vault.load();
-            if (session != null) {
-                message = session.ending ? "本机已停止，服务器尚未确认撤销。" : "未启动定位";
-                expireIfNeeded();
+        storage.execute(() -> {
+            vault = new Vault(this);
+            try {
+                Session saved = vault.load();
+                main.post(() -> {
+                    loading = false;
+                    session = saved;
+                    if (saved == null) {
+                        update("请从自己的共享网页发起配对。");
+                    } else if (!expireIfNeeded()) {
+                        update(saved.ending ? "本机已停止，服务器尚未确认撤销。" : "未启动定位");
+                        if (observer != null) refresh();
+                    }
+                });
+            } catch (Exception e) {
+                vault.clear();
+                main.post(() -> {
+                    loading = false;
+                    update("无法恢复设备凭证，请在网页移除旧设备并重新配对。");
+                });
             }
-        } catch (Exception e) {
-            vault.clear();
-            message = "无法恢复设备凭证，请在网页移除旧设备并重新配对。";
-        }
+        });
+    }
+
+    private void persist(Session active) {
+        storage.execute(() -> {
+            try {
+                vault.save(active);
+            } catch (Exception e) {
+                vault.clear();
+                main.post(() -> {
+                    if (session != active) return;
+                    connection = active.ending
+                        ? "请保持页面打开，若退出请改用网页确认撤销。"
+                        : "凭证无法保存，请在退出前结束共享。";
+                    update(message);
+                });
+            }
+        });
     }
 
     void update(String status) {
@@ -49,7 +80,7 @@ public final class MobileApp extends Application {
     }
 
     void claim(PairLink pair) {
-        if (session != null || pairing) return;
+        if (loading || session != null || pairing) return;
         pairing = true;
         update("正在配对…");
         network.execute(() -> {
@@ -59,12 +90,12 @@ public final class MobileApp extends Application {
                 main.post(() -> {
                     pairing = false;
                     session = linked;
+                    persist(linked);
                     try {
-                        vault.save(linked);
                         applyStatus(result);
                         update("已配对，尚未启动定位");
                     } catch (Exception e) {
-                        update("凭证无法保存，请在退出前结束共享。");
+                        update("已配对，尚未启动定位。授权信息暂时不可用。");
                     }
                 });
             } catch (Exception e) {
@@ -187,12 +218,7 @@ public final class MobileApp extends Application {
         if (!s.ending) {
             s.ending = true;
             pause("本机已停止，正在请求服务器撤销…");
-            try {
-                vault.save(s);
-            } catch (Exception e) {
-                vault.clear();
-                connection = "请保持页面打开，若退出请改用网页确认撤销。";
-            }
+            persist(s);
         }
         network.execute(() -> {
             try {
@@ -220,7 +246,7 @@ public final class MobileApp extends Application {
         grants = "正在获取授权列表…";
         lastSample = 0;
         connection = "";
-        vault.clear();
+        storage.execute(() -> vault.clear());
         pause(reason);
     }
 }

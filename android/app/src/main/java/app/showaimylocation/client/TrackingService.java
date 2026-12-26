@@ -24,7 +24,7 @@ public final class TrackingService extends Service implements LocationListener {
     static final String REFRESH = "refresh";
     static final String START = "start";
     private static final String PAUSE = "pause";
-    private static final String CHANNEL = "visible-sharing";
+    static final String CHANNEL = "visible-sharing";
     private static final int NOTIFICATION = 10;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MobileApp app;
