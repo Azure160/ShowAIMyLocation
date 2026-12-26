@@ -40,7 +40,11 @@ jobs:
           docker build -t showaimylocation:verify .
           docker run --name verify -d --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:3000:3000 showaimylocation:verify
           trap 'docker stop verify' EXIT
-          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz
+          # Docker may accept a connection before Node has bound the port.
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 1 --max-time 3 http://127.0.0.1:3000/healthz || {
+            docker logs verify
+            exit 1
+          }
           npm run smoke
 
   android:
