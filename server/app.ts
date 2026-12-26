@@ -1,4 +1,5 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import { handleMcp } from './mcp.ts';
 import { z } from 'zod';
 import { ApiError, ShareStore } from './store.ts';
 
@@ -148,6 +149,9 @@ export function createApp(options: Options = {}) {
   api.get('/location', (req, res) => res.json(store.read(bearer(req))));
   api.get('/locations', (req, res) => res.json(store.read(bearer(req), true)));
   app.use('/api/v1', api);
+
+  app.post('/mcp', (req, res) => handleMcp(req, res, store, bearer(req)));
+  app.all('/mcp', (_req, res) => res.set('Allow', 'POST').sendStatus(405));
 
   if (options.webRoot) {
     app.use(express.static(options.webRoot, { etag: false, lastModified: false, redirect: false }));
