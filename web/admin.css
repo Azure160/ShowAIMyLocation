@@ -96,3 +96,68 @@ th {
     font-size: 13px;
   }
 }
+@media (max-width: 760px) {
+  table,
+  tbody {
+    display: block;
+    font-size: 13px;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tbody tr {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: center;
+    row-gap: 7px;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 0 18px;
+  }
+  td {
+    border: none;
+    padding: 0;
+  }
+  td:first-child {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    margin-right: 6px;
+    color: var(--muted);
+  }
+  td:nth-child(3) {
+    grid-column: 2 / 4;
+  }
+  td:last-child {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+  td:last-child button {
+    min-height: 40px;
+    padding-left: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .metrics article {
+    padding: 12px;
+  }
+  .admin-top .secondary {
+    padding-inline: 10px;
+  }
+  .admin .metrics h3,
+  .admin .admission h2 {
+    font-size: 14px;
+  }
+  .admin .panel h2 {
+    white-space: nowrap;
+  }
+  table {
+    font-size: 12px;
+  }
+}

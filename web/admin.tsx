@@ -211,7 +211,9 @@ function Dashboard({
                   <tr>
                     {['会话 ID', '创建时间', '剩余时间', '最近采样', '助手', '设备', '操作'].map(
                       (x) => (
-                        <th key={x}>{x}</th>
+                        <th scope="col" key={x}>
+                          {x}
+                        </th>
                       ),
                     )}
                   </tr>
@@ -222,16 +224,19 @@ function Dashboard({
                       <td title={s.id}>
                         <code>{s.id.slice(0, 8)}</code>
                       </td>
-                      <td>{age(s.createdAt, now)}</td>
-                      <td>
+                      <td data-label="创建">{age(s.createdAt, now)}</td>
+                      <td data-label="剩余">
                         {duration(Math.max(0, Math.ceil((Date.parse(s.expiresAt) - now) / 1000)))}
                       </td>
-                      <td>{s.lastSampledAt ? age(s.lastSampledAt, now) : '暂无'}</td>
-                      <td>{s.grantCount}</td>
-                      <td>{s.deviceCount}</td>
+                      <td data-label="采样">
+                        {s.lastSampledAt ? age(s.lastSampledAt, now) : '暂无'}
+                      </td>
+                      <td data-label="助手">{s.grantCount}</td>
+                      <td data-label="设备">{s.deviceCount}</td>
                       <td>
                         <button
                           className="link danger"
+                          aria-label={'断开会话 ' + s.id.slice(0, 8)}
                           disabled={busy}
                           onClick={() => setAction({ all: false, id: s.id })}
                         >
@@ -287,7 +292,7 @@ function Dashboard({
           >
             <p>
               此操作将清除
-              {action.all ? '全部 ' + action.count + ' 个会话' : '会话 ' + action.id.slice(0, 8)}
+              {action.all ? '全部 ' + action.count + ' 个会话' : '会话 ' + action.id}
               的位置并立即撤销相关凭证，无法恢复。
             </p>
             {action.all && (
