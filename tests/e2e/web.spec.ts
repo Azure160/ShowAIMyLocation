@@ -3,6 +3,19 @@ import { createRequire } from 'node:module';
 const jsQR: typeof import('jsqr').default = createRequire(import.meta.url)('jsqr');
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+for (const [path, control] of [
+  ['/', '创建共享'],
+  ['/admin', '进入面板'],
+] as const) {
+  test(`browser renders ${path} without startup errors`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect((await page.pageErrors()).map((error) => error.message)).toEqual([]);
+    await expect(button(page, control)).toBeVisible();
+  });
+}
+
 async function create(page: Page) {
   await page.goto('/');
   await button(page, '创建共享').click();

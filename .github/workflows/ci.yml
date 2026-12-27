@@ -35,7 +35,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Verify container as a non-root user
+      - name: Verify container assets, APIs and browser behavior
         run: |
           docker compose config --quiet
           docker buildx build --load -t showaimylocation:verify .
@@ -46,7 +46,10 @@ jobs:
             docker logs verify
             exit 1
           }
+          docker cp verify:/app/dist/web "$RUNNER_TEMP/container-web"
+          diff -qr dist/web "$RUNNER_TEMP/container-web"
           npm run smoke
+          SAL_TEST_PORT=3000 npx playwright test web.spec.ts
 
   android:
     runs-on: ubuntu-latest
