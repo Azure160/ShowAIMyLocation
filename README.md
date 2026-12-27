@@ -11,12 +11,14 @@
 
 ## 五分钟试用
 
+使用 1.0.0 镜像时，首页和管理面板可能显示空白。请按[更新指南](docs/deployment.md#更新回退与排查)换用 1.0.1 或更高版本。已有 Android 客户端可继续使用。
+
 安装 Docker 后，在本机运行以下命令。镜像支持 Linux AMD64 和 ARM64。
 
 ```sh
 docker run -d --name showaimylocation --restart unless-stopped \
   --read-only --cap-drop ALL --security-opt no-new-privileges \
-  -p 127.0.0.1:3000:3000 ghcr.io/azure160/showaimylocation:1.0.0
+  -p 127.0.0.1:3000:3000 ghcr.io/azure160/showaimylocation:1.0.1
 curl -fsS http://127.0.0.1:3000/healthz
 ```
 

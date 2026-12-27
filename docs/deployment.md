@@ -14,7 +14,7 @@
 先选择镜像来源。默认可用 GHCR 路径拉取，若包可见性或网络限制导致拉取失败，请使用下方离线包或源码构建。
 
 ```sh
-IMAGE=ghcr.io/azure160/showaimylocation:1.0.0
+IMAGE=ghcr.io/azure160/showaimylocation:1.0.1
 docker pull "$IMAGE"
 ```
 
@@ -29,18 +29,18 @@ docker run -d --name showaimylocation --restart unless-stopped \
 curl -fsS http://127.0.0.1:3000/healthz
 ```
 
-健康检查应返回 `{"status":"ok"}`。配置域名后，直接用本机地址访问其他接口会返回 403，请从 HTTPS 域名访问。可用 `docker logs --tail 20 showaimylocation` 检查启动错误。
+健康检查应返回 `{"status":"ok"}`。它只检查服务进程。再用浏览器打开首页和 `/admin`，分别确认能看到「创建共享」和「进入面板」。配置域名后，直接用本机地址访问其他接口会返回 403，请从 HTTPS 域名访问。可用 `docker logs --tail 20 showaimylocation` 检查启动错误。
 
 ## 离线镜像
 
-从[同一版本的 Release](https://github.com/Azure160/ShowAIMyLocation/releases/tag/v1.0.0) 下载 `SHA256SUMS` 和一个对应平台的镜像。执行 `uname -m`，`x86_64` 选 `amd64`，`aarch64` 选 `arm64`。把两个文件放在同一空目录，以下命令适用于 Linux。
+从[同一版本的 Release](https://github.com/Azure160/ShowAIMyLocation/releases/tag/v1.0.1) 下载 `SHA256SUMS` 和一个对应平台的镜像。执行 `uname -m`，`x86_64` 选 `amd64`，`aarch64` 选 `arm64`。把两个文件放在同一空目录，以下命令适用于 Linux。
 
 ```sh
 ARCH=amd64
-ARCHIVE="showaimylocation-1.0.0-linux-$ARCH.tar.gz"
+ARCHIVE="showaimylocation-1.0.1-linux-$ARCH.tar.gz"
 grep -F "  $ARCHIVE" SHA256SUMS | sha256sum --check - &&
   docker load --input "$ARCHIVE"
-IMAGE=showaimylocation:1.0.0
+IMAGE=showaimylocation:1.0.1
 docker image inspect "$IMAGE" --format '{{.Os}}/{{.Architecture}}'
 ```
 
@@ -64,10 +64,10 @@ docker compose up -d --build
 docker compose ps
 
 # 方式二，已导入离线包时，使用本地镜像
-SAL_IMAGE=showaimylocation:1.0.0 docker compose up -d --no-build --pull never
+SAL_IMAGE=showaimylocation:1.0.1 docker compose up -d --no-build --pull never
 
 # 方式三，使用仓库镜像
-SAL_IMAGE=ghcr.io/azure160/showaimylocation:1.0.0 docker compose up -d --no-build --pull always
+SAL_IMAGE=ghcr.io/azure160/showaimylocation:1.0.1 docker compose up -d --no-build --pull always
 ```
 
 选用预构建镜像时，建议把选定的 `SAL_IMAGE` 写入 `.env` 以便以后重复操作。避免把渲染后的完整 Compose 配置贴到日志或工单中，输出可能包含管理密钥。
@@ -147,12 +147,15 @@ chmod 444 "$KEY_FILE"
 2. Compose 部署更新 `SAL_IMAGE` 后执行 `docker compose up -d --no-build`。独立容器依次执行 `docker stop showaimylocation`、`docker rm showaimylocation`，再用目标镜像和原配置重新启动。
 3. 检查健康接口和网页，再用模拟坐标完成一次授权、查询和撤销。回退时换回旧镜像重建。会话数据无法随版本回退而恢复。
 
-| 现象            | 排查                                                                   |
-| --------------- | ---------------------------------------------------------------------- |
-| 主页 403        | 核对 `PUBLIC_ORIGIN`、外部端口、代理保留的 Host 和客户端 Origin        |
-| 手机无法定位    | 检查有效 HTTPS、系统定位和浏览器站点权限                               |
-| 请求 401        | 令牌可能过期、撤销、被转移或随服务重启失效                             |
-| 上报 409 或 422 | 检查采样时间、系统自动校时和其他正在上报的设备                         |
-| MCP 405 或 406  | 选择 Streamable HTTP，使用 POST 和正确的 Accept 头，参见 [API](api.md) |
-| 新建 503        | 管理面板检查暂停状态和容量上限                                         |
-| 容器反复退出    | 检查域名格式、数字限额、管理密钥长度和文件权限，切勿把密钥贴进问题报告 |
+| 现象                                           | 排查                                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 白屏，控制台报 `React is not defined`          | 1.0.0 镜像缺少 JSX 配置。更换为 1.0.1 或更高版本并重建容器，若有代理缓存需清理旧脚本 |
+| 首页能打开，`/app.js` 返回 403 `origin_denied` | 设置正确的 `PUBLIC_ORIGIN` 并确保反向代理保留外部 Host，参见[反向代理](#反向代理)    |
+| 脚本请求返回 HTML 或 404                       | 检查代理是否把根路径下的 JS、CSS 等静态文件请求也转发给了容器                        |
+| 主页 403                                       | 核对 `PUBLIC_ORIGIN`、外部端口、代理保留的 Host 和客户端 Origin                      |
+| 手机无法定位                                   | 检查有效 HTTPS、系统定位和浏览器站点权限                                             |
+| 请求 401                                       | 令牌可能过期、撤销、被转移或随服务重启失效                                           |
+| 上报 409 或 422                                | 检查采样时间、系统自动校时和其他正在上报的设备                                       |
+| MCP 405 或 406                                 | 选择 Streamable HTTP，使用 POST 和正确的 Accept 头，参见 [API](api.md)               |
+| 新建 503                                       | 管理面板检查暂停状态和容量上限                                                       |
+| 容器反复退出                                   | 检查域名格式、数字限额、管理密钥长度和文件权限，切勿把密钥贴进问题报告               |

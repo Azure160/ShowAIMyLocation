@@ -12,9 +12,9 @@ Android 8.0（API 26）及以上。原生 Java 客户端，无运行时地图或
 6. 允许使用应用时访问位置，并允许通知。需要更精确定位时在系统权限页选择「精确位置」。首次启动请在应用可见时操作，看到常驻通知后再锁屏。
 
 ```sh
-grep -F '  ShowAIMyLocation-1.0.0.apk' SHA256SUMS | sha256sum --check -
+grep -F '  ShowAIMyLocation-1.0.1.apk' SHA256SUMS | sha256sum --check -
 # 已安装 Android SDK 时还可核对 APK 签名及证书
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs ShowAIMyLocation-1.0.0.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs ShowAIMyLocation-1.0.1.apk
 ```
 
 二维码和链接最长有效 120 秒，过期请重新生成。网页管理端可保留管理权。从已配对的手机网页切到应用时，旧手机网页的设备和上传凭证会失效，AI 无需重新连接。应用没有管理密钥，不能新增助手或开通历史权限。
@@ -91,7 +91,7 @@ keytool -genkeypair -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 \
 read -rsp 'Keystore password ' ANDROID_KEYSTORE_PASSWORD
 export ANDROID_KEYSTORE_PASSWORD
 scripts/sign-apk.sh android/app/build/outputs/apk/release/app-release-unsigned.apk \
-  dist/ShowAIMyLocation-1.0.0.apk
+  dist/ShowAIMyLocation-1.0.1.apk
 unset ANDROID_KEYSTORE_PASSWORD
 ```
 
