@@ -6,6 +6,8 @@ const browser = await build({
   metafile: true,
   entryPoints: ['web/app.tsx', 'web/admin.tsx'],
   outdir: 'dist/web',
+  // Fail the build if the automatic JSX runtime configuration is missing.
+  tsconfig: 'tsconfig.json',
   bundle: true,
   minify: true,
   target: 'es2020',

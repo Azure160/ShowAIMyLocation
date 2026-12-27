@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
     npm ci --ignore-scripts --no-audit --no-fund
+COPY tsconfig.json ./
 COPY web ./web
 COPY server ./server
 COPY shared ./shared
